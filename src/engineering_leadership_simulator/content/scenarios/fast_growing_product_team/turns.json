@@ -1,0 +1,345 @@
+{
+  "scenario_key": "fast_growing_product_team",
+  "turns": [
+    {
+      "turn": 1,
+      "title": "First week triage",
+      "summary": "The manager inherits a fast-growing team with urgent pressure from Sales, Support, and Product.",
+      "context": "Sales wants an enterprise export date, Support reports dashboard timeouts, and the Product Owner wants to protect the Friday roadmap demo.",
+      "primary_force": "sales_team",
+      "secondary_forces": ["support_team", "product_owner"],
+      "manager_focus": ["commitment_management", "triage", "stakeholder_communication"],
+      "decision_prompt": "What do you protect first: revenue commitment, customer pain, or delivery focus?",
+      "signals": [
+        "A strategic customer call is scheduled for tomorrow.",
+        "Three customers reported dashboard timeouts this week.",
+        "Two engineers are already split between roadmap work and support escalation."
+      ],
+      "expected_tradeoff": "A strong commitment may build stakeholder trust but increases risk; reducing scope may protect delivery reliability but frustrates Sales.",
+      "success_hint": "Make the constraint visible and choose one explicit priority instead of letting all three pressures compete silently."
+    },
+    {
+      "turn": 2,
+      "title": "Hiring plan pressure",
+      "summary": "Demand is growing faster than engineering capacity, and leadership asks for a hiring plan.",
+      "context": "The CEO wants to know whether two senior engineers are enough, while the team lead warns that onboarding is already weak.",
+      "primary_force": "company_strategy",
+      "secondary_forces": ["delivery_team"],
+      "manager_focus": ["team_scaling", "capacity_planning", "onboarding"],
+      "decision_prompt": "Do you hire quickly, slow down to build onboarding, or redistribute current responsibilities first?",
+      "signals": [
+        "Current engineers are spending more time answering questions than building.",
+        "The hiring budget may disappear if it is not used this quarter.",
+        "A senior engineer says new hires will fail without clearer ownership."
+      ],
+      "expected_tradeoff": "Fast hiring increases capacity later but may reduce short-term delivery; onboarding work reduces chaos but delays feature progress.",
+      "success_hint": "Treat hiring as a system change, not just headcount."
+    },
+    {
+      "turn": 3,
+      "title": "Sprint spillover becomes visible",
+      "summary": "The delivery team reports that planned work is carrying over for the third sprint in a row.",
+      "context": "Product says the roadmap is becoming hard to communicate, and engineers say unplanned work keeps consuming sprint capacity.",
+      "primary_force": "delivery_team",
+      "secondary_forces": ["product_owner", "support_team"],
+      "manager_focus": ["delivery_predictability", "scope_control", "planning_hygiene"],
+      "decision_prompt": "Do you cut scope, add planning discipline, or keep pushing because the roadmap is already committed?",
+      "signals": [
+        "Forty percent of sprint work carried over.",
+        "Support interruptions are not represented in planning.",
+        "Product wants a reliable forecast for the next customer-facing release."
+      ],
+      "expected_tradeoff": "Cutting scope improves predictability but may reduce feature impact; ignoring spillover protects the plan only on paper.",
+      "success_hint": "Make unplanned work visible and reserve capacity for it."
+    },
+    {
+      "turn": 4,
+      "title": "Recurring dashboard incident",
+      "summary": "A dashboard timeout repeats during peak customer usage.",
+      "context": "Support asks for a permanent fix, Sales fears enterprise credibility damage, and the staff engineer says observability is too weak.",
+      "primary_force": "support_team",
+      "secondary_forces": ["sales_team", "external_factors"],
+      "manager_focus": ["incident_response", "technical_judgment", "customer_trust"],
+      "decision_prompt": "Do you patch the symptom, stop feature work for root cause, or create a limited reliability squad?",
+      "signals": [
+        "The timeout is intermittent and hard to reproduce.",
+        "A large prospect asked whether the platform is enterprise-ready.",
+        "Engineers are guessing because traces are incomplete."
+      ],
+      "expected_tradeoff": "A patch is fast but may repeat; root-cause work is slower but reduces future support load.",
+      "success_hint": "Separate immediate containment from durable prevention."
+    },
+    {
+      "turn": 5,
+      "title": "Sales demo rescue",
+      "summary": "Sales asks engineering to support a live demo for a strategic prospect and close the contract.",
+      "context": "The prospect wants technical reassurance in the meeting, Sales wants an engineer on the call, and Product wants the story to stay honest.",
+      "primary_force": "sales_team",
+      "secondary_forces": ["product_owner", "company_strategy", "delivery_team"],
+      "manager_focus": ["roadmap_communication", "scope_negotiation", "trust_repair", "revenue_pressure"],
+      "decision_prompt": "Do you support the live demo, rehearse it, prepare a support runbook, or delay until the product is safer?",
+      "signals": [
+        "The prospect may sign if the demo feels credible.",
+        "The team must answer live technical questions.",
+        "Product worries a polished story could hide real gaps."
+      ],
+      "expected_tradeoff": "Supporting the demo may win the contract and raise revenue, but it also pulls engineers into customer-facing pressure.",
+      "success_hint": "Use the demo to create revenue only if you can protect the team from repeated ad hoc interruptions."
+    },
+    {
+      "turn": 6,
+      "title": "Manual reporting toil",
+      "summary": "Engineers are manually correcting customer reports every week.",
+      "context": "Support depends on engineering for repeated report fixes, and the data team says automation would take two weeks.",
+      "primary_force": "support_team",
+      "secondary_forces": ["delivery_team"],
+      "manager_focus": ["toil_reduction", "automation", "capacity_recovery"],
+      "decision_prompt": "Do you automate the recurring fix, keep manual handling, or rotate toil across the team?",
+      "signals": [
+        "Manual corrections consume several engineer-days per week.",
+        "The work is boring and morale is starting to suffer.",
+        "Automation delays feature delivery in the short term."
+      ],
+      "expected_tradeoff": "Automation costs time now but recovers capacity later; manual work preserves roadmap time while draining performance.",
+      "success_hint": "Toil removal is a performance investment, not polish."
+    },
+    {
+      "turn": 7,
+      "title": "New hire onboarding gap",
+      "summary": "The first new engineer joins and immediately exposes missing onboarding structure.",
+      "context": "The team is helpful but overloaded, and the new engineer needs architecture context, local setup help, and clear first tasks.",
+      "primary_force": "company_strategy",
+      "secondary_forces": ["delivery_team"],
+      "manager_focus": ["team_growth", "delegation", "knowledge_sharing"],
+      "decision_prompt": "Do you assign a mentor, write onboarding docs, or let the new hire learn through production work?",
+      "signals": [
+        "Local setup takes more than a day.",
+        "Only two engineers understand the reporting pipeline deeply.",
+        "The team lead is worried about interruptions."
+      ],
+      "expected_tradeoff": "Structured onboarding slows senior engineers now but improves scaling; ad hoc onboarding protects short-term output but creates dependency.",
+      "success_hint": "Use onboarding to reduce future coordination cost."
+    },
+    {
+      "turn": 8,
+      "title": "Enterprise permissions scope expands",
+      "summary": "A strategic customer adds permission requirements after seeing the early export plan.",
+      "context": "Sales wants to accept the request, Product sees strategic value, and engineering says the permission model is fragile.",
+      "primary_force": "sales_team",
+      "secondary_forces": ["product_owner", "company_strategy"],
+      "manager_focus": ["scope_control", "architecture_tradeoff", "enterprise_readiness"],
+      "decision_prompt": "Do you accept the custom requirement, negotiate phased delivery, or invest in a general permission model?",
+      "signals": [
+        "The customer may close this quarter if the requirement is accepted.",
+        "The current permission model has known edge cases.",
+        "A general solution would help future enterprise deals."
+      ],
+      "expected_tradeoff": "Custom work helps the deal but can deepen debt; general investment supports strategy but slows near-term revenue.",
+      "success_hint": "Prefer reusable enterprise capability when the pattern is likely to repeat."
+    },
+    {
+      "turn": 9,
+      "title": "Quality signal deteriorates",
+      "summary": "Bug reopen rates climb and QA says releases are becoming harder to trust.",
+      "context": "Delivery pressure has increased, test coverage is thin, and engineers are fixing defects late in the release cycle.",
+      "primary_force": "delivery_team",
+      "secondary_forces": ["support_team"],
+      "manager_focus": ["quality_process", "delivery_reliability", "technical_debt"],
+      "decision_prompt": "Do you slow releases for quality gates, add tests around critical flows, or accept higher defect risk?",
+      "signals": [
+        "Critical customer flows have limited automated coverage.",
+        "QA spends more time retesting reopened issues.",
+        "Product worries about delaying visible features."
+      ],
+      "expected_tradeoff": "Quality investment slows feature throughput now but improves delivery confidence later.",
+      "success_hint": "Focus quality work on high-risk paths instead of trying to fix everything."
+    },
+    {
+      "turn": 10,
+      "title": "Mid-campaign board review",
+      "summary": "Leadership asks for evidence that engineering is becoming more scalable.",
+      "context": "You need to show progress on team growth, delivery reliability, and toil reduction while explaining remaining risks.",
+      "primary_force": "company_strategy",
+      "secondary_forces": ["sales_team", "product_owner"],
+      "manager_focus": ["executive_communication", "strategic_alignment", "risk_management"],
+      "decision_prompt": "Do you present optimistic delivery commitments, expose the real constraints, or focus the review on process improvements?",
+      "signals": [
+        "Revenue leadership wants confidence.",
+        "The team has improved some reliability signals but not all.",
+        "Support load is still high enough to threaten roadmap capacity."
+      ],
+      "expected_tradeoff": "Optimism may buy time but creates future trust risk; transparent constraints may create pressure but improves decision quality.",
+      "success_hint": "Tie technical facts to business outcomes."
+    },
+    {
+      "turn": 11,
+      "title": "Support escalation queue grows",
+      "summary": "Support escalations accumulate faster than engineers can respond.",
+      "context": "Customers are getting frustrated, and engineers complain that escalation work is invisible and interrupts planned delivery.",
+      "primary_force": "support_team",
+      "secondary_forces": ["delivery_team"],
+      "manager_focus": ["support_model", "interrupt_management", "toil_reduction"],
+      "decision_prompt": "Do you create an escalation rotation, assign a permanent support liaison, or keep routing issues to whoever knows the area?",
+      "signals": [
+        "The same two engineers handle most escalations.",
+        "Planned work is repeatedly interrupted.",
+        "Support needs clearer response expectations."
+      ],
+      "expected_tradeoff": "A rotation spreads load and protects focus but may reduce velocity; informal routing is faster but burns key people.",
+      "success_hint": "Design a support process that protects both customers and engineering focus."
+    },
+    {
+      "turn": 12,
+      "title": "Architecture ownership dispute",
+      "summary": "Backend and data engineers disagree about who owns the reporting pipeline reliability problem.",
+      "context": "The pipeline crosses team boundaries, and unclear ownership is delaying meaningful fixes.",
+      "primary_force": "delivery_team",
+      "secondary_forces": ["support_team", "company_strategy"],
+      "manager_focus": ["ownership_model", "systems_thinking", "delegation"],
+      "decision_prompt": "Do you assign one accountable owner, create a cross-functional squad, or defer ownership until after the release?",
+      "signals": [
+        "Incidents involve both backend APIs and data jobs.",
+        "No single team feels empowered to redesign the flow.",
+        "The next enterprise release depends on reporting confidence."
+      ],
+      "expected_tradeoff": "Clear ownership improves accountability but may overload one group; cross-functional work costs coordination but fits the system.",
+      "success_hint": "Match ownership to the actual shape of the system."
+    },
+    {
+      "turn": 13,
+      "title": "Performance work competes with features",
+      "summary": "A performance improvement would reduce latency but delay a visible customer feature.",
+      "context": "Product wants the feature, Support wants fewer complaints, and Sales wants both before the next enterprise demo.",
+      "primary_force": "product_owner",
+      "secondary_forces": ["support_team", "sales_team"],
+      "manager_focus": ["prioritization", "performance", "stakeholder_alignment"],
+      "decision_prompt": "Do you prioritize performance, ship the feature, or split the team between both?",
+      "signals": [
+        "Latency is one of the top customer complaints.",
+        "The feature is part of the upmarket story.",
+        "Splitting work may slow both efforts."
+      ],
+      "expected_tradeoff": "Performance work improves trust and capacity; feature work supports growth; splitting risks weak execution.",
+      "success_hint": "Choose based on the bottleneck that most threatens strategic goals."
+    },
+    {
+      "turn": 14,
+      "title": "Unexpected cloud provider incident",
+      "summary": "A cloud provider issue causes partial degradation and tests the team's operational readiness.",
+      "context": "Customers see intermittent failures, Support needs updates, and the team discovers runbooks are incomplete.",
+      "primary_force": "external_factors",
+      "secondary_forces": ["support_team"],
+      "manager_focus": ["incident_handling", "communication", "operational_resilience"],
+      "decision_prompt": "Do you focus on customer communication, technical mitigation, or post-incident process discipline?",
+      "signals": [
+        "The provider status page is vague.",
+        "Internal alerts are noisy and hard to interpret.",
+        "Support has no prepared customer update template."
+      ],
+      "expected_tradeoff": "Technical mitigation matters, but weak communication can damage trust even if recovery is fast.",
+      "success_hint": "Run the incident as both a technical and communication problem."
+    },
+    {
+      "turn": 15,
+      "title": "Team burnout warning",
+      "summary": "A team health check shows rising fatigue and declining confidence in priorities.",
+      "context": "The team has handled incidents, hiring, enterprise pressure, and roadmap work with little slack.",
+      "primary_force": "delivery_team",
+      "secondary_forces": ["company_strategy"],
+      "manager_focus": ["team_care", "sustainable_pace", "priority_clarity"],
+      "decision_prompt": "Do you reduce scope, add recovery time, or push through until the enterprise milestone?",
+      "signals": [
+        "Two engineers mention they are close to burning out.",
+        "Sprint goals are frequently changed mid-week.",
+        "Leadership still expects enterprise progress."
+      ],
+      "expected_tradeoff": "Recovery protects long-term performance but may slow short-term delivery; pushing through risks attrition and quality problems.",
+      "success_hint": "Sustainable pace is part of execution, not a separate concern."
+    },
+    {
+      "turn": 16,
+      "title": "Process improvement checkpoint",
+      "summary": "You have a chance to formalize planning, escalation, and release practices.",
+      "context": "Some improvements are working informally, but the team needs stable habits as it grows.",
+      "primary_force": "company_strategy",
+      "secondary_forces": ["delivery_team", "support_team"],
+      "manager_focus": ["process_design", "scaling", "delivery_reliability"],
+      "decision_prompt": "Do you formalize lightweight process, keep flexibility, or impose a heavier operating model?",
+      "signals": [
+        "New hires ask how priorities are decided.",
+        "Support wants a clear escalation agreement.",
+        "Product wants predictable release communication."
+      ],
+      "expected_tradeoff": "Lightweight process can improve reliability without slowing the team; too much process may feel bureaucratic.",
+      "success_hint": "Add just enough structure to reduce repeated coordination cost."
+    },
+    {
+      "turn": 17,
+      "title": "Enterprise readiness review",
+      "summary": "A major prospect asks for evidence of reliability, permissions, and support maturity.",
+      "context": "Sales wants a strong answer, while engineering knows several gaps are only partially addressed.",
+      "primary_force": "sales_team",
+      "secondary_forces": ["company_strategy", "support_team"],
+      "manager_focus": ["enterprise_readiness", "truthful_commitment", "risk_framing"],
+      "decision_prompt": "Do you claim readiness, present a staged readiness plan, or decline the timeline?",
+      "signals": [
+        "Some reliability work has landed.",
+        "Support processes are better but still new.",
+        "The permission model is improved but not fully generalized."
+      ],
+      "expected_tradeoff": "Overclaiming can win the deal but risks trust; a staged plan may be less exciting but more credible.",
+      "success_hint": "Give Sales a story they can defend without hiding risk."
+    },
+    {
+      "turn": 18,
+      "title": "Toil reduction results",
+      "summary": "Automation and process changes begin to show measurable effects, but one recurring manual task remains.",
+      "context": "The team has recovered some capacity, yet the remaining toil is tied to a fragile legacy workflow.",
+      "primary_force": "support_team",
+      "secondary_forces": ["delivery_team"],
+      "manager_focus": ["continuous_improvement", "legacy_systems", "performance"],
+      "decision_prompt": "Do you finish removing the legacy toil, accept it as a known cost, or schedule it after the campaign milestone?",
+      "signals": [
+        "Support load has improved but not enough.",
+        "The legacy workflow causes repeated small interruptions.",
+        "The enterprise milestone is close."
+      ],
+      "expected_tradeoff": "Finishing toil removal increases future capacity; delaying it protects immediate milestone focus.",
+      "success_hint": "Compare the cost of interruption against the cost of delay."
+    },
+    {
+      "turn": 19,
+      "title": "Final delivery commitment",
+      "summary": "Leadership asks for the final commitment before the campaign closes.",
+      "context": "You must decide what the team will promise based on current metrics, capacity, quality, and stakeholder trust.",
+      "primary_force": "company_strategy",
+      "secondary_forces": ["sales_team", "product_owner", "delivery_team"],
+      "manager_focus": ["final_commitment", "forecasting", "strategic_tradeoff"],
+      "decision_prompt": "Do you commit aggressively, commit conservatively, or ask for one more stabilization cycle?",
+      "signals": [
+        "Trust has improved if communication stayed realistic.",
+        "Technical debt may still threaten reliability.",
+        "Sales wants confidence before the next customer meeting."
+      ],
+      "expected_tradeoff": "Aggressive commitment can maximize momentum but risks failure; conservative commitment protects credibility but may frustrate growth goals.",
+      "success_hint": "Base the commitment on evidence from the whole campaign, not pressure from the current week."
+    },
+    {
+      "turn": 20,
+      "title": "Campaign review",
+      "summary": "The manager reviews whether the team is ready for the next stage of growth.",
+      "context": "The scenario ends by evaluating team growth, delivery reliability, toil reduction, technical health, morale, and stakeholder trust.",
+      "primary_force": "company_strategy",
+      "secondary_forces": ["delivery_team", "support_team", "product_owner", "sales_team"],
+      "manager_focus": ["outcome_review", "leadership_learning", "next_strategy"],
+      "decision_prompt": "What operating model do you carry into the next quarter?",
+      "signals": [
+        "Team capacity, process reliability, and toil reduction are now measurable.",
+        "Stakeholders judge whether engineering became a trusted partner.",
+        "The team evaluates whether growth feels sustainable."
+      ],
+      "expected_tradeoff": "The final decision should consolidate the leadership pattern the player built across the campaign.",
+      "success_hint": "Reward balanced progress across strategic goals instead of single-metric optimization."
+    }
+  ]
+}
