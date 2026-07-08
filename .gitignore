@@ -19,4 +19,5 @@ data/*.sqlite
 data/test-*
 work/feedback.md
 work/*.tmp
+work/
 .tmp/
