@@ -21,6 +21,7 @@ from engineering_leadership_simulator.auth import (
     verify_password,
     verify_session_value,
 )
+from engineering_leadership_simulator.i18n import LOCALE_COOKIE_NAME, normalize_locale
 from engineering_leadership_simulator.content.scenarios import get_default_scenario, load_scenarios
 from engineering_leadership_simulator.email_templates import get_email_templates
 from engineering_leadership_simulator.pages import (
@@ -95,6 +96,10 @@ def _get_current_user(request: Request):
     return get_user_by_id(user_id)
 
 
+def _get_locale(request: Request) -> str:
+    return normalize_locale(request.cookies.get(LOCALE_COOKIE_NAME) or request.query_params.get("lang"))
+
+
 def _get_scenario_by_key(scenario_key: str):
     return next((scenario for scenario in load_scenarios() if scenario.key == scenario_key), get_default_scenario())
 
@@ -154,14 +159,14 @@ def health() -> dict[str, str]:
 
 
 @app.get("/")
-def root() -> HTMLResponse:
-    return HTMLResponse(build_landing_page_html())
+def root(request: Request) -> HTMLResponse:
+    return HTMLResponse(build_landing_page_html(locale=_get_locale(request)))
 
 
 @app.get("/play")
 def play(request: Request) -> HTMLResponse:
     scenario_key = request.query_params.get("scenario_key")
-    return HTMLResponse(build_play_page_html(_get_current_user(request), scenario_key=scenario_key))
+    return HTMLResponse(build_play_page_html(_get_current_user(request), scenario_key=scenario_key, locale=_get_locale(request)))
 
 
 @app.get("/my-games")
@@ -176,7 +181,12 @@ def my_simulations(request: Request) -> HTMLResponse:
         return RedirectResponse(url="/login", status_code=303)
     status_filter = request.query_params.get("status", "all")
     return HTMLResponse(
-        build_my_games_page_html(list_sessions_for_user(user.id), current_user=user, status_filter=status_filter)
+        build_my_games_page_html(
+            list_sessions_for_user(user.id),
+            current_user=user,
+            status_filter=status_filter,
+            locale=_get_locale(request),
+        )
     )
 
 
@@ -246,11 +256,11 @@ def game_board_legacy(session_id: int) -> RedirectResponse:
 def simulation_board(request: Request, session_id: int) -> HTMLResponse:
     user = _get_current_user(request)
     if not user:
-        return HTMLResponse(build_not_found_html(), status_code=404)
+        return HTMLResponse(build_not_found_html(locale=_get_locale(request)), status_code=404)
 
     session = get_session_by_id(session_id)
     if not session or (session.user_id != user.id and user.role != "admin"):
-        return HTMLResponse(build_not_found_html(), status_code=404)
+        return HTMLResponse(build_not_found_html(locale=_get_locale(request)), status_code=404)
 
     scenario = _get_scenario_by_key(session.scenario_key)
     setup = json.loads(session.setup_json)
@@ -263,7 +273,7 @@ def simulation_board(request: Request, session_id: int) -> HTMLResponse:
         update_game_session_state(session.id, state)
         session = get_session_by_id(session_id)
 
-    return HTMLResponse(build_board_page_html(session, current_user=user))
+    return HTMLResponse(build_board_page_html(session, current_user=user, locale=_get_locale(request)))
 
 
 @app.get("/games/{session_id}/edit")
@@ -279,14 +289,14 @@ def edit_simulation_settings(request: Request, session_id: int) -> HTMLResponse:
 
     session = get_session_by_id(session_id)
     if not session or (session.user_id != user.id and user.role != "admin"):
-        return HTMLResponse(build_not_found_html(), status_code=404)
+        return HTMLResponse(build_not_found_html(locale=_get_locale(request)), status_code=404)
 
     state = json.loads(session.state_json)
     if not _session_is_editable(state):
         return RedirectResponse(url=f"/simulations/{session.id}", status_code=303)
 
     setup = json.loads(session.setup_json)
-    return HTMLResponse(build_play_page_html(user, setup=setup, session_id=session.id))
+    return HTMLResponse(build_play_page_html(user, setup=setup, session_id=session.id, locale=_get_locale(request)))
 
 
 @app.get("/games/{session_id}/summary")
@@ -298,26 +308,26 @@ def game_summary_legacy(session_id: int) -> RedirectResponse:
 def simulation_summary(request: Request, session_id: int) -> HTMLResponse:
     user = _get_current_user(request)
     if not user:
-        return HTMLResponse(build_not_found_html(), status_code=404)
+        return HTMLResponse(build_not_found_html(locale=_get_locale(request)), status_code=404)
 
     session = get_session_by_id(session_id)
     if not session or (session.user_id != user.id and user.role != "admin"):
-        return HTMLResponse(build_not_found_html(), status_code=404)
+        return HTMLResponse(build_not_found_html(locale=_get_locale(request)), status_code=404)
 
-    return HTMLResponse(build_game_summary_page_html(session, current_user=user))
+    return HTMLResponse(build_game_summary_page_html(session, current_user=user, locale=_get_locale(request)))
 
 
 @app.get("/simulations/{session_id}/turns/{turn_number}")
 def simulation_turn_results(request: Request, session_id: int, turn_number: int) -> HTMLResponse:
     user = _get_current_user(request)
     if not user:
-        return HTMLResponse(build_not_found_html(), status_code=404)
+        return HTMLResponse(build_not_found_html(locale=_get_locale(request)), status_code=404)
 
     session = get_session_by_id(session_id)
     if not session or (session.user_id != user.id and user.role != "admin"):
-        return HTMLResponse(build_not_found_html(), status_code=404)
+        return HTMLResponse(build_not_found_html(locale=_get_locale(request)), status_code=404)
 
-    return HTMLResponse(build_turn_results_page_html(session, turn_number, current_user=user))
+    return HTMLResponse(build_turn_results_page_html(session, turn_number, current_user=user, locale=_get_locale(request)))
 
 
 @app.post("/games/{session_id}/settings")
@@ -472,48 +482,40 @@ def remove_simulation(request: Request, session_id: int) -> RedirectResponse:
 
 
 @app.get("/signup")
-def signup_form() -> HTMLResponse:
-    return HTMLResponse(build_signup_page_html())
+def signup_form(request: Request) -> HTMLResponse:
+    return HTMLResponse(build_signup_page_html(locale=_get_locale(request)))
 
 
 @app.post("/signup")
 def signup(
     request: Request,
     display_name: str = Form(...),
-    email: str = Form(""),
     password: str = Form(...),
 ) -> RedirectResponse:
-    normalized_email = email.strip() or None
-    is_guest = normalized_email is None
-    if normalized_email and get_user_by_email(normalized_email):
-        raise HTTPException(status_code=400, detail="Email already exists")
-
-    public_code = generate_public_code() if is_guest else None
+    public_code = generate_public_code()
     user = create_user(
-        email=normalized_email,
+        email=None,
         display_name=display_name.strip(),
         password_hash=hash_password(password),
-        auth_type="guest" if is_guest else "email",
+        auth_type="guest",
         public_code=public_code,
     )
     update_user_last_login(user.id)
-    if is_guest and public_code:
-        join_url = str(request.url_for("join_form", public_code=public_code))
-        response = HTMLResponse(build_guest_created_page_html(public_code, join_url))
-        response.set_cookie(
-            SESSION_COOKIE_NAME,
-            sign_session_value(user.id),
-            httponly=True,
-            samesite="lax",
-            max_age=60 * 60 * 24 * 30,
-        )
-        return response
-    return _set_session(user.id)
+    join_url = str(request.url_for("join_form", public_code=public_code))
+    response = HTMLResponse(build_guest_created_page_html(public_code, join_url, locale=_get_locale(request)))
+    response.set_cookie(
+        SESSION_COOKIE_NAME,
+        sign_session_value(user.id),
+        httponly=True,
+        samesite="lax",
+        max_age=60 * 60 * 24 * 30,
+    )
+    return response
 
 
 @app.get("/login")
-def login_form() -> HTMLResponse:
-    return HTMLResponse(build_login_page_html())
+def login_form(request: Request) -> HTMLResponse:
+    return HTMLResponse(build_login_page_html(locale=_get_locale(request)))
 
 
 @app.post("/login")
@@ -538,11 +540,11 @@ def logout() -> RedirectResponse:
 
 
 @app.get("/join/{public_code}")
-def join_form(public_code: str) -> HTMLResponse:
+def join_form(request: Request, public_code: str) -> HTMLResponse:
     user = get_user_by_public_code(public_code)
     if not user:
-        return HTMLResponse(build_not_found_html(), status_code=404)
-    return HTMLResponse(build_join_page_html(public_code))
+        return HTMLResponse(build_not_found_html(locale=_get_locale(request)), status_code=404)
+    return HTMLResponse(build_join_page_html(public_code, locale=_get_locale(request)))
 
 
 @app.post("/join/{public_code}")
@@ -567,6 +569,7 @@ def admin(request: Request) -> HTMLResponse:
             users=list_users(),
             sessions=list_sessions(),
             templates=list_email_templates(),
+            locale=_get_locale(request),
         )
     )
 

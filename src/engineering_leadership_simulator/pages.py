@@ -3,12 +3,14 @@ from __future__ import annotations
 import json
 from html import escape
 
+from engineering_leadership_simulator.i18n import LOCALE_COOKIE_NAME, current_locale, set_locale, t, translate_option, translate_scenario_value, translate_turn_value
 from engineering_leadership_simulator.content.scenarios import Scenario, get_default_scenario, load_scenarios
 from engineering_leadership_simulator.simulation import build_initial_state, get_decision_options, get_turn_definition
 from engineering_leadership_simulator.storage import GameSessionRecord, UserRecord
 
 
-def build_landing_page_html() -> str:
+def build_landing_page_html(*, locale: str = "en") -> str:
+    set_locale(locale)
     scenario = get_default_scenario()
     scenarios = load_scenarios()
     scenario_list_html = _scenario_preview_list_html(scenarios)
@@ -78,47 +80,43 @@ def build_landing_page_html() -> str:
     ]
     return _render_shell(
         body_class="page-home",
-        topbar_note="Turn-based leadership simulation under pressure",
+        topbar_note=t("Turn-based leadership simulation under pressure"),
         inner=f"""
       <main class="hero hero-home">
         <section class="hero-copy">
-          <p class="eyebrow">Lead the system, not just the sprint</p>
-          <h1>Make the hard trade-offs that shape engineering teams.</h1>
+          <p class="eyebrow">{t("Lead the system, not just the sprint")}</p>
+          <h1>{t("Make the hard trade-offs that shape engineering teams.")}</h1>
           <p class="lede">
-            Every turn tests how you balance delivery, reliability, technical debt, team morale, and
-            stakeholder pressure. The simulation starts with a dated scenario and a fixed campaign length
-            so the player can return at their own pace.
+            {t("Every turn tests how you balance delivery, reliability, technical debt, team morale, and stakeholder pressure. The simulation starts with a dated scenario and a fixed campaign length so the player can return at their own pace.")}
           </p>
 
           <div class="feature-grid">
             <div class="feature-card">
-              <span class="feature-label">Measure</span>
-              <strong>Leadership skill</strong>
-              <span>Prioritization, judgment, delegation, and incident response.</span>
+              <span class="feature-label">{t("Measure")}</span>
+              <strong>{t("Leadership skill")}</strong>
+              <span>{t("Prioritization, judgment, delegation, and incident response.")}</span>
             </div>
             <div class="feature-card">
-              <span class="feature-label">Simulate</span>
-              <strong>Organizational pressure</strong>
-              <span>Requests, outages, morale shifts, and compound consequences.</span>
+              <span class="feature-label">{t("Simulate")}</span>
+              <strong>{t("Organizational pressure")}</strong>
+              <span>{t("Requests, outages, morale shifts, and compound consequences.")}</span>
             </div>
             <div class="feature-card">
-              <span class="feature-label">Learn</span>
-              <strong>Real trade-offs</strong>
-              <span>Short-term wins can create long-term failures or resilience.</span>
+              <span class="feature-label">{t("Learn")}</span>
+              <strong>{t("Real trade-offs")}</strong>
+              <span>{t("Short-term wins can create long-term failures or resilience.")}</span>
             </div>
           </div>
 
           <div class="actions">
-            <a class="start-button" href="/play">Start playing</a>
-            <a class="ghost-link" href="/signup">Create account</a>
+            <a class="start-button" href="/play">{t("Start playing")}</a>
+            <a class="ghost-link" href="/signup">{t("Create account")}</a>
           </div>
         </section>
 
         <aside class="hero-panel">
           <div class="status-card status-card-large">
-            <div class="status-header">
-              Available scenarios
-            </div>
+              <div class="status-header">{t("Available scenarios")}</div>
             <div class="scenario-preview-list">
               {scenario_list_html}
             </div>
@@ -126,19 +124,19 @@ def build_landing_page_html() -> str:
 
           <div class="signal-strip terminal-feed-card">
             <div class="terminal-feed-header">
-              <span>Live inflow</span>
-              <em>request / event / decision</em>
+              <span>{t("Live inflow")}</span>
+              <em>{t("request / event / decision")}</em>
             </div>
             <div class="terminal-feed-log" data-terminal-log aria-live="polite">
               <div class="terminal-entry terminal-business">
-                <span>Business request</span>
+                <span>{t("Business request")}</span>
                 <strong>Ship the next feature by Friday</strong>
-                <small>Decision: negotiate scope or protect reliability</small>
+                <small>{t("Decision:")} negotiate scope or protect reliability</small>
               </div>
               <div class="terminal-entry terminal-system">
-                <span>System event</span>
+                <span>{t("System event")}</span>
                 <strong>Latency spike detected in the core service</strong>
-                <small>Decision: contain incident or pause feature deploys</small>
+                <small>{t("Decision:")} contain incident or pause feature deploys</small>
               </div>
             </div>
           </div>
@@ -217,7 +215,9 @@ def build_play_page_html(
     scenario_key: str | None = None,
     setup: dict[str, object] | None = None,
     session_id: int | None = None,
+    locale: str = "en",
 ) -> str:
+    set_locale(locale)
     scenarios = load_scenarios()
     default = get_default_scenario()
     selected_setup = setup
@@ -234,12 +234,12 @@ def build_play_page_html(
         _strategic_goal_html(index, goal) for index, goal in enumerate(selected_scenario.strategic_goals, start=1)
     )
     story = selected_scenario.story
-    scenario_teaser = story.get("first_week_brief", selected_scenario.description)
+    scenario_teaser = translate_scenario_value(str(story.get("first_week_brief", selected_scenario.description)))
     account_html = _account_access_html(current_user)
     user_menu_html = _user_menu_html(current_user)
     form_action = f"/simulations/{session_id}/settings" if session_id is not None else "/simulations"
-    heading = "Simulation settings" if session_id is not None else "New simulation"
-    submit_label = "Save simulation settings" if session_id is not None else "Start simulation"
+    heading = t("Simulation settings") if session_id is not None else t("New simulation")
+    submit_label = t("Save simulation settings") if session_id is not None else t("Start simulation")
     selected_difficulty = str(selected_setup.get("difficulty", selected_scenario.default_difficulty))
     return _render_shell(
         body_class="page-setup theme-atlas",
@@ -248,7 +248,7 @@ def build_play_page_html(
         inner=f"""
       <main class="setup-page">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Home</a>
+          <a href="/">{t("Home")}</a>
           <span>/</span>
           <span>{heading}</span>
         </nav>
@@ -256,13 +256,13 @@ def build_play_page_html(
         <section class="setup-hero">
           <div>
             <p class="lede">
-              Go over the options and adjust the simulation to your needs.
+              {t("Go over the options and adjust the simulation to your needs.")}
             </p>
           </div>
             <div class="setup-intro-card">
-            <strong>{selected_scenario.name}</strong>
+            <strong>{translate_scenario_value(selected_scenario.name)}</strong>
             <p>
-              {story.get("opening", selected_scenario.description)}
+              {translate_scenario_value(str(story.get("opening", selected_scenario.description)))}
             </p>
           </div>
         </section>
@@ -272,15 +272,15 @@ def build_play_page_html(
           {account_html}
 
           <div class="setup-block">
-            <span class="panel-label">Scenario</span>
-            <p class="setup-help">Choose the company context for this run.</p>
+            <span class="panel-label">{t("Scenario")}</span>
+            <p class="setup-help">{t("Choose the company context for this run.")}</p>
             <select class="setup-input scenario-select" name="scenario_key">
               {options}
             </select>
             <div class="setup-scenario">
-              <strong>{selected_scenario.name}</strong>
-              <p>{selected_scenario.description}</p>
-              <p class="setup-scenario-intro">The management board has set up the following goals for you to achieve.</p>
+              <strong>{translate_scenario_value(selected_scenario.name)}</strong>
+              <p>{translate_scenario_value(selected_scenario.description)}</p>
+              <p class="setup-scenario-intro">{t("The management board has set up the following goals for you to achieve.")}</p>
               <div class="strategic-goal-list">
                 {strategic_goals}
               </div>
@@ -288,54 +288,54 @@ def build_play_page_html(
           </div>
 
           <div class="setup-block">
-            <span class="panel-label">Turns</span>
-            <p class="setup-help">Default campaign length is {selected_scenario.default_turns} turns, capped at 30 turns max.</p>
+            <span class="panel-label">{t("Turns")}</span>
+            <p class="setup-help">{t("Default campaign length is {turns} turns, capped at 30 turns max.", turns=selected_scenario.default_turns)}</p>
             <input class="setup-input" name="turns" type="number" value="{min(int(selected_setup.get("turns", selected_scenario.default_turns)), 30)}" min="1" max="30" step="1" />
           </div>
 
           <div class="setup-block">
-            <span class="panel-label">Difficulty</span>
-            <p class="setup-help">Pick the challenge level for this run.</p>
+            <span class="panel-label">{t("Difficulty")}</span>
+            <p class="setup-help">{t("Pick the challenge level for this run.")}</p>
             <select class="setup-input" name="difficulty">
-              <option value="easy"{" selected" if selected_difficulty == "easy" else ""}>Easy</option>
-              <option value="moderate"{" selected" if selected_difficulty == "moderate" else ""}>Moderate</option>
-              <option value="challenge_me"{" selected" if selected_difficulty == "challenge_me" else ""}>Challenge me</option>
+              <option value="easy"{" selected" if selected_difficulty == "easy" else ""}>{t("Easy")}</option>
+              <option value="moderate"{" selected" if selected_difficulty == "moderate" else ""}>{t("Moderate")}</option>
+              <option value="challenge_me"{" selected" if selected_difficulty == "challenge_me" else ""}>{t("Challenge me")}</option>
             </select>
           </div>
 
           <div class="setup-block">
-            <span class="panel-label">Leadership state</span>
-            <p class="setup-help">Preset values are on a 0 to 100 scale and can be adjusted.</p>
+            <span class="panel-label">{t("Leadership state")}</span>
+            <p class="setup-help">{t("Preset values are on a 0 to 100 scale and can be adjusted.")}</p>
             <div class="slider-grid">
               <label class="slider-field">
-                <span>Prioritization</span>
+                <span>{t("Prioritization")}</span>
                 <input name="prioritization" type="range" min="0" max="100" value="{leadership_state.get("prioritization", 68)}" />
               </label>
               <label class="slider-field">
-                <span>Technical judgment</span>
+                <span>{t("Technical judgment")}</span>
                 <input name="technical_judgment" type="range" min="0" max="100" value="{leadership_state.get("technical_judgment", 64)}" />
               </label>
               <label class="slider-field">
-                <span>Communication</span>
+                <span>{t("Communication")}</span>
                 <input name="communication" type="range" min="0" max="100" value="{leadership_state.get("communication", 72)}" />
               </label>
               <label class="slider-field">
-                <span>Team care</span>
+                <span>{t("Team care")}</span>
                 <input name="team_care" type="range" min="0" max="100" value="{leadership_state.get("team_care", 66)}" />
               </label>
             </div>
           </div>
 
           <div class="setup-block">
-            <span class="panel-label">Forces acting on the team</span>
-            <p class="setup-help">These forces are fixed for the scenario and shown here for context only.</p>
+            <span class="panel-label">{t("Forces acting on the team")}</span>
+            <p class="setup-help">{t("In the simulation, you will manage the following stakeholders and external factors.")}</p>
             <div class="checkbox-grid force-info-grid">
               {force_cards}
             </div>
           </div>
 
           <div class="setup-block">
-            <span class="panel-label">On the next day you may expect</span>
+            <span class="panel-label">{t("On the next day you may expect")}</span>
             <p class="scenario-context">
               {scenario_teaser}
             </p>
@@ -350,20 +350,28 @@ def build_play_page_html(
     )
 
 
-def build_board_page_html(session: GameSessionRecord | None = None, current_user: UserRecord | None = None) -> str:
+def build_board_page_html(
+    session: GameSessionRecord | None = None,
+    current_user: UserRecord | None = None,
+    *,
+    locale: str = "en",
+) -> str:
+    set_locale(locale)
     scenario = _find_scenario(session.scenario_key) if session else get_default_scenario()
     setup = json.loads(session.setup_json) if session else _default_setup(scenario)
     state = json.loads(session.state_json) if session else _initial_state(scenario)
     current_turn = int(state.get("current_turn", 1))
     total_turns = int(state.get("total_turns", setup.get("turns", scenario.default_turns)))
-    scenario_label = setup.get("scenario_name", scenario.name)
+    scenario_label = translate_scenario_value(str(setup.get("scenario_name", scenario.name)))
     turn = get_turn_definition(scenario, state)
     force_logos = _force_logos_by_name(scenario)
     events_html = _turn_step_html(
+        scenario.key,
         turn,
         force_logos,
         str(state.get("difficulty", setup.get("difficulty", scenario.default_difficulty))),
         list(state.get("enabled_forces", setup.get("enabled_forces", []))),
+        locale=locale,
     )
     is_completed = state.get("status") == "completed"
     decisions_html = "\n".join(
@@ -390,14 +398,14 @@ def build_board_page_html(session: GameSessionRecord | None = None, current_user
     completion_html = _completion_html(is_completed, session.id if session else None, total_turns)
     return _render_shell(
         body_class="page-board theme-atlas",
-        topbar_note=f"Turn {current_turn} of {total_turns}",
+        topbar_note=t("Turn {current_turn} of {total_turns}", current_turn=current_turn, total_turns=total_turns),
         current_user=current_user,
         inner=f"""
       <main class="board-shell">
         <section class="simulation-progress" aria-label="Simulation progress">
           <div class="simulation-progress-copy">
-            <span>Simulation progress</span>
-            <strong>{progress_value}% complete</strong>
+            <span>{t("Simulation progress")}</span>
+            <strong>{progress_value}% {t("complete")}</strong>
           </div>
           <div class="simulation-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{progress_value}">
             <span class="simulation-progress-fill" style="width: {progress_value}%"></span>
@@ -408,13 +416,13 @@ def build_board_page_html(session: GameSessionRecord | None = None, current_user
           <div class="board-summary-layout">
             <div class="board-summary-copy">
               <p class="game-number">{scenario_label}</p>
-              <p class="lede">{scenario.description}</p>
+              <p class="lede">{translate_scenario_value(scenario.description)}</p>
             </div>
             <aside class="board-summary-data board-mini-card">
-              <span class="panel-label">Key simulation data</span>
+              <span class="panel-label">{t("Key simulation data")}</span>
               <div class="key-data-grid">
-                <div class="turn-data"><span>Turn</span><strong>{current_turn}/{total_turns}</strong></div>
-                <div><span>Difficulty</span><strong>{str(setup.get("difficulty", scenario.default_difficulty)).replace("_", " ").title()}</strong></div>
+                <div class="turn-data"><span>{t("Turn")}</span><strong>{current_turn}/{total_turns}</strong></div>
+                <div><span>{t("Difficulty")}</span><strong>{str(setup.get("difficulty", scenario.default_difficulty)).replace("_", " ").title()}</strong></div>
               </div>
             </aside>
           </div>
@@ -423,8 +431,8 @@ def build_board_page_html(session: GameSessionRecord | None = None, current_user
         <section class="board-mini-card strategic-progress-panel">
           <div class="strategic-progress-header">
             <div>
-              <span class="panel-label">Strategic goals</span>
-              <h2>Target, current achievement, and turn-by-turn change</h2>
+              <span class="panel-label">{t("Strategic goals")}</span>
+              <h2>{t("Target, current achievement, and turn-by-turn change")}</h2>
             </div>
           </div>
           <div class="strategic-progress-grid">
@@ -434,48 +442,48 @@ def build_board_page_html(session: GameSessionRecord | None = None, current_user
 
         <section class="board-section">
           <div class="board-section-heading">
-            <span class="panel-label">Current turn</span>
-            <h2>Scenario and decisions</h2>
+            <span class="panel-label">{t("Current turn")}</span>
+            <h2>{t("Scenario and decisions")}</h2>
           </div>
 
           <div class="current-turn-grid">
             <section class="board-mini-card scenario-step-panel">
-              <span class="panel-label">Turn {current_turn} scenario</span>
-              <h2>{turn.get("title", "Leadership decision")}</h2>
-              <p>{turn.get("context", scenario.description)}</p>
+              <span class="panel-label">{t("Turn")} {current_turn}</span>
+              <h2>{translate_turn_value(scenario.key, current_turn, "title", str(turn.get("title", "Leadership decision")), locale=locale)}</h2>
+              <p>{translate_turn_value(scenario.key, current_turn, "context", str(turn.get("context", scenario.description)), locale=locale)}</p>
               <div class="step-list">{events_html}</div>
             </section>
 
             <section class="board-mini-card decision-panel">
-              <span class="panel-label">Decision needed</span>
-              <h2>{turn.get("decision_prompt", "Choose your leadership response for this week")}</h2>
+              <span class="panel-label">{t("Decision needed")}</span>
+              <h2>{translate_turn_value(scenario.key, current_turn, "decision_prompt", str(turn.get("decision_prompt", "Choose your leadership response for this week")), locale=locale)}</h2>
               <div class="decision-panel-status">
-                <strong>{points_remaining}/10 management points left</strong>
-                <span>Each move consumes leadership attention and coordination. End the turn to resolve commitments, backlog pressure, and income outcomes.</span>
+                <strong>{points_remaining}/10 {t("management points left")}</strong>
+                <span>{t("Each move consumes leadership attention and coordination. End the turn to resolve commitments, backlog pressure, and income outcomes.")}</span>
               </div>
               {current_turn_actions_html}
               {completion_html}
               <div class="decision-list">{decisions_html}</div>
               <form method="post" action="/simulations/{session.id}/advance">
-                <button class="start-button board-action-endturn" type="submit">End turn</button>
+                <button class="start-button board-action-endturn" type="submit">{t("End turn")}</button>
               </form>
             </section>
           </div>
 
           <section class="board-mini-card">
-            <span class="panel-label">Turn archive</span>
+            <span class="panel-label">{t("Turn archive")}</span>
             <div class="decision-log">{decision_log_html}</div>
           </section>
 
           <div class="decision-confirm" data-decision-confirm hidden>
             <div class="decision-confirm-backdrop" data-decision-cancel></div>
             <section class="decision-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="decision-confirm-title">
-              <span class="panel-label">Confirm turn decision</span>
-              <h2 id="decision-confirm-title">Apply this decision?</h2>
+              <span class="panel-label">{t("Confirm turn decision")}</span>
+              <h2 id="decision-confirm-title">{t("Apply this decision?")}</h2>
               <p data-decision-confirm-copy></p>
               <div class="decision-confirm-actions">
-                <button class="ghost-link" type="button" data-decision-cancel>Review options</button>
-                <button class="start-button" type="button" data-decision-submit>Confirm decision</button>
+                <button class="ghost-link" type="button" data-decision-cancel>{t("Review options")}</button>
+                <button class="start-button" type="button" data-decision-submit>{t("Confirm decision")}</button>
               </div>
             </section>
           </div>
@@ -520,28 +528,28 @@ def build_board_page_html(session: GameSessionRecord | None = None, current_user
 
         <section class="board-section">
           <div class="board-section-heading">
-            <span class="panel-label">Facts and metrics</span>
-            <h2>Operational performance, business execution, and system health</h2>
+            <span class="panel-label">{t("Facts and metrics")}</span>
+            <h2>{t("Operational performance, business execution, and system health")}</h2>
           </div>
 
           <div class="facts-grid">
             <section class="board-mini-card">
-              <span class="panel-label">Operational health</span>
+              <span class="panel-label">{t("Operational health")}</span>
               <div class="metric-reading-grid">{operational_metrics_html}</div>
             </section>
 
             <section class="board-mini-card">
-              <span class="panel-label">Capacity and income snapshot</span>
+              <span class="panel-label">{t("Capacity and income snapshot")}</span>
               <div class="capacity-income-grid">{capacity_income_html}</div>
             </section>
 
             <section class="board-mini-card">
-              <span class="panel-label">Business execution</span>
+              <span class="panel-label">{t("Business execution")}</span>
               <div class="metric-reading-grid">{business_execution_html}</div>
             </section>
 
             <section class="board-mini-card">
-              <span class="panel-label">Results so far</span>
+              <span class="panel-label">{t("Results so far")}</span>
               <div class="result-chart" aria-label="Simulation metric progress">
                 <svg viewBox="0 0 320 170" role="img">
                   <path class="chart-grid-line" d="M36 28H300M36 82H300M36 136H300" />
@@ -558,22 +566,22 @@ def build_board_page_html(session: GameSessionRecord | None = None, current_user
                   <polyline class="chart-line chart-line-technical-debt" points="{trend_points["technical_debt"]}" />
                 </svg>
               </div>
-              <p class="board-footnote">Trend over turns for stability, trust, morale, and technical debt. Higher is better except technical debt.</p>
+              <p class="board-footnote">{t("Trend over turns for stability, trust, morale, and technical debt. Higher is better except technical debt.")}</p>
               <div class="chart-legend">
-                <span title="Operational resilience under customer and release pressure."><i class="legend-stability"></i>Stability</span>
-                <span title="How much the business trusts engineering commitments."><i class="legend-trust"></i>Trust</span>
-                <span title="Energy, resilience, and willingness to absorb change."><i class="legend-morale"></i>Morale</span>
-                <span title="Accumulated drag from past shortcuts and unresolved work."><i class="legend-technical-debt"></i>Technical debt</span>
+                <span title="{t("Operational resilience under customer and release pressure.")}"><i class="legend-stability"></i>{t("Stability")}</span>
+                <span title="{t("How much the business trusts engineering commitments.")}"><i class="legend-trust"></i>{t("Trust")}</span>
+                <span title="{t("Energy, resilience, and willingness to absorb change.")}"><i class="legend-morale"></i>{t("Morale")}</span>
+                <span title="{t("Accumulated drag from past shortcuts and unresolved work.")}"><i class="legend-technical-debt"></i>{t("Technical debt")}</span>
               </div>
             </section>
 
             <section class="board-mini-card">
-              <span class="panel-label">Commitments and backlog</span>
+              <span class="panel-label">{t("Commitments and backlog")}</span>
               <div class="customer-grid">{commitments_html}</div>
             </section>
 
             <section class="board-mini-card">
-              <span class="panel-label">Engineering system</span>
+              <span class="panel-label">{t("Engineering system")}</span>
               <div class="org-metrics-grid">{system_metrics_html}</div>
             </section>
           </div>
@@ -583,7 +591,8 @@ def build_board_page_html(session: GameSessionRecord | None = None, current_user
     )
 
 
-def build_game_summary_page_html(session: GameSessionRecord, current_user: UserRecord | None = None) -> str:
+def build_game_summary_page_html(session: GameSessionRecord, current_user: UserRecord | None = None, *, locale: str = "en") -> str:
+    set_locale(locale)
     scenario = _find_scenario(session.scenario_key)
     start_state = build_initial_state(scenario)
     setup = json.loads(session.setup_json)
@@ -596,19 +605,19 @@ def build_game_summary_page_html(session: GameSessionRecord, current_user: UserR
     goals_html = _goal_cards_html(scenario, goal_scores)
     skill_html = _skill_judgement_html(state)
     outcome = _summary_judgement_text(start_state, state, scenario)
-    start_snapshot_html = _summary_status_snapshot_html("Starting status", start_state)
+    start_snapshot_html = _summary_status_snapshot_html(t("Starting status"), start_state)
     performance_snapshot_html = _summary_performance_snapshot_html(start_state, state)
-    end_snapshot_html = _summary_status_snapshot_html("Ending status", state)
+    end_snapshot_html = _summary_status_snapshot_html(t("Ending status"), state)
     customers_html = _customer_contracts_html(state.get("customers", []))
     return _render_shell(
         body_class="page-board theme-atlas",
-        topbar_note="Simulation results",
+        topbar_note=t("Simulation results"),
         current_user=current_user,
         inner=f"""
       <main class="board-shell">
         <section class="board-summary">
           <div class="board-summary-copy">
-            <p class="game-number">{setup.get("scenario_name", scenario.name)} results</p>
+            <p class="game-number">{translate_scenario_value(str(setup.get("scenario_name", scenario.name)))} {t("results")}</p>
             <p class="lede">{outcome}</p>
           </div>
         </section>
@@ -624,7 +633,7 @@ def build_game_summary_page_html(session: GameSessionRecord, current_user: UserR
         <section class="game-board-grid">
           <div class="game-board-left">
             <section class="board-mini-card">
-              <span class="panel-label">Metric history</span>
+              <span class="panel-label">{t("Metric history")}</span>
               <div class="result-chart result-chart-large" aria-label="Final simulation metric progress">
                 <svg viewBox="0 0 320 170" role="img">
                   <path class="chart-grid-line" d="M36 28H300M36 82H300M36 136H300" />
@@ -650,22 +659,22 @@ def build_game_summary_page_html(session: GameSessionRecord, current_user: UserR
             </section>
 
             <section class="board-mini-card decision-log-panel">
-              <span class="panel-label">Decisions and consequences</span>
+              <span class="panel-label">{t("Decisions and consequences")}</span>
               <div class="decision-log">{decision_log_html}</div>
             </section>
           </div>
 
           <aside class="game-board-right">
             <section class="board-mini-card">
-              <span class="panel-label">Goal achievement</span>
+              <span class="panel-label">{t("Goal achievement")}</span>
               <div class="goal-grid">{goals_html}</div>
             </section>
             <section class="board-mini-card">
-              <span class="panel-label">Managerial skill judgement</span>
+              <span class="panel-label">{t("Managerial skill judgement")}</span>
               <div class="skill-grid">{skill_html}</div>
             </section>
             <section class="board-mini-card">
-              <span class="panel-label">Customer contracts</span>
+              <span class="panel-label">{t("Customer contracts")}</span>
               <div class="customer-grid">{customers_html}</div>
             </section>
           </aside>
@@ -675,7 +684,8 @@ def build_game_summary_page_html(session: GameSessionRecord, current_user: UserR
     )
 
 
-def build_turn_results_page_html(session: GameSessionRecord, turn_number: int, current_user: UserRecord | None = None) -> str:
+def build_turn_results_page_html(session: GameSessionRecord, turn_number: int, current_user: UserRecord | None = None, *, locale: str = "en") -> str:
+    set_locale(locale)
     scenario = _find_scenario(session.scenario_key)
     setup = json.loads(session.setup_json)
     state = json.loads(session.state_json)
@@ -687,8 +697,8 @@ def build_turn_results_page_html(session: GameSessionRecord, turn_number: int, c
         f"""
         <article class="decision-log-item">
           <span>{decision.get("cost", 0)}/10 points</span>
-          <strong>{decision.get("title", "Decision")}</strong>
-          <p>{decision.get("summary") or decision.get("result", "")}</p>
+          <strong>{translate_option(str(decision.get("decision_key", "")), "title", str(decision.get("title", "Decision")))}</strong>
+          <p>{translate_option(str(decision.get("decision_key", "")), "result", str(decision.get("summary") or decision.get("result", "")))}</p>
         </article>
         """
         for decision in result["decisions"]
@@ -698,21 +708,21 @@ def build_turn_results_page_html(session: GameSessionRecord, turn_number: int, c
     business_delta_html = _turn_delta_cards_html(result["business_deltas"])
     return _render_shell(
         body_class="page-board theme-atlas",
-        topbar_note=f"Turn {turn_number} results",
+        topbar_note=t("Turn {turn_number} results", turn_number=turn_number),
         current_user=current_user,
         inner=f"""
       <main class="board-shell">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="/my-simulations">My simulations</a>
+          <a href="/my-simulations">{t("My simulations")}</a>
           <span>/</span>
-          <a href="/simulations/{session.id}">{setup.get("scenario_name", scenario.name)}</a>
+          <a href="/simulations/{session.id}">{translate_scenario_value(str(setup.get("scenario_name", scenario.name)))}</a>
           <span>/</span>
-          <span>Turn {turn_number} results</span>
+          <span>{t("Turn {turn_number} results", turn_number=turn_number)}</span>
         </nav>
 
         <section class="board-summary">
           <div class="board-summary-copy">
-            <p class="game-number">Turn {turn_number} results</p>
+            <p class="game-number">{t("Turn {turn_number} results", turn_number=turn_number)}</p>
             <p class="lede">{result["headline"]}</p>
           </div>
         </section>
@@ -720,22 +730,22 @@ def build_turn_results_page_html(session: GameSessionRecord, turn_number: int, c
         <section class="game-board-grid">
           <div class="game-board-left">
             <section class="board-mini-card">
-              <span class="panel-label">Decisions taken</span>
+              <span class="panel-label">{t("Decisions taken")}</span>
               <div class="decision-log">{decisions_html}</div>
             </section>
             <section class="board-mini-card">
-              <span class="panel-label">Operational and morale changes</span>
+              <span class="panel-label">{t("Operational and morale changes")}</span>
               <div class="turn-delta-grid">{metric_delta_html}</div>
             </section>
           </div>
 
           <aside class="game-board-right">
             <section class="board-mini-card">
-              <span class="panel-label">Strategic goal movement</span>
+              <span class="panel-label">{t("Strategic goal movement")}</span>
               <div class="turn-delta-grid">{goal_delta_html}</div>
             </section>
             <section class="board-mini-card">
-              <span class="panel-label">Financial and capacity changes</span>
+              <span class="panel-label">{t("Financial and capacity changes")}</span>
               <div class="turn-delta-grid">{business_delta_html}</div>
             </section>
             <section class="board-mini-card">
@@ -755,7 +765,9 @@ def build_my_games_page_html(
     current_user: UserRecord | None = None,
     *,
     status_filter: str = "all",
+    locale: str = "en",
 ) -> str:
+    set_locale(locale)
     normalized_filter = status_filter.lower().strip() if status_filter else "all"
     filtered_sessions = [session for session in sessions if _matches_session_filter(session, normalized_filter)]
     rows = "\n".join(_game_list_row_html(session) for session in filtered_sessions)
@@ -800,7 +812,8 @@ def build_my_games_page_html(
     )
 
 
-def build_not_found_html() -> str:
+def build_not_found_html(*, locale: str = "en") -> str:
+    set_locale(locale)
     return _render_shell(
         body_class="page-home",
         topbar_note="Board not found",
@@ -826,19 +839,19 @@ def _scenario_option_html(scenario: Scenario, selected: bool) -> str:
     selected_attr = " selected" if selected else ""
     return (
         f'<option value="{scenario.key}"{selected_attr}>'
-        f"{scenario.name} - {scenario.subtitle}"
+        f"{translate_scenario_value(scenario.name)} - {translate_scenario_value(scenario.subtitle)}"
         "</option>"
     )
 
 
 def _force_info_html(force: dict[str, object], *, active_force_keys: set[str]) -> str:
-    name = force.get("name", "Simulation force")
+    name = translate_scenario_value(str(force.get("name", "Simulation force")))
     key = force.get("key", name)
     logo = force.get("logo")
-    description = force.get("description", force.get("need", ""))
+    description = translate_scenario_value(str(force.get("description", force.get("need", ""))))
     active = str(key) in active_force_keys
-    status_text = "Enabled by default" if force.get("default_enabled", True) else "Optional in scenario"
-    state_text = "Active" if active else "Inactive"
+    status_text = t("Enabled by default") if force.get("default_enabled", True) else t("Optional in scenario")
+    state_text = t("Active") if active else t("Inactive")
     logo_html = f'<img class="force-logo" src="{logo}" alt="" />' if logo else ""
     return f"""
       <article class="check-card force-card force-info-card">
@@ -855,9 +868,9 @@ def _force_info_html(force: dict[str, object], *, active_force_keys: set[str]) -
 def _strategic_goal_html(index: int, goal: dict[str, object]) -> str:
     return f"""
       <article class="strategic-goal">
-        <span class="strategic-goal-number">Goal {index}</span>
-        <strong>{goal.get("title", "Strategic goal")}</strong>
-        <span>{goal.get("description", "")}</span>
+        <span class="strategic-goal-number">{t("Goal")} {index}</span>
+        <strong>{translate_scenario_value(str(goal.get("title", "Strategic goal")))}</strong>
+        <span>{translate_scenario_value(str(goal.get("description", "")))}</span>
       </article>
     """
 
@@ -866,9 +879,9 @@ def _scenario_preview_list_html(scenarios: list[Scenario]) -> str:
     return "".join(
         f"""
         <a class="scenario-preview-item" href="/play?scenario_key={escape(scenario.key, quote=True)}">
-          <span>{escape(scenario.subtitle)}</span>
-          <strong>{escape(scenario.name)}</strong>
-          <p>{escape(scenario.description)}</p>
+          <span>{escape(translate_scenario_value(scenario.subtitle))}</span>
+          <strong>{escape(translate_scenario_value(scenario.name))}</strong>
+          <p>{escape(translate_scenario_value(scenario.description))}</p>
         </a>
         """
         for scenario in scenarios
@@ -880,13 +893,13 @@ def _account_access_html(current_user: UserRecord | None) -> str:
         return ""
     return """
           <div class="account-strip">
-            <span>Account access</span>
+            <span>{}</span>
             <div class="account-links">
-              <a href="/signup">Create account</a>
-              <a href="/login">Log in</a>
+              <a href="/signup">{}</a>
+              <a href="/login">{}</a>
             </div>
           </div>
-    """
+    """.format(t("Account access"), t("Create account"), t("Log in"))
 
 
 def _user_menu_html(current_user: UserRecord | None) -> str:
@@ -896,14 +909,14 @@ def _user_menu_html(current_user: UserRecord | None) -> str:
     if current_user.public_code:
         join_url = f"/join/{escape(current_user.public_code, quote=True)}"
         details_html = f"""
-            <span class="panel-label">Unique URL</span>
+            <span class="panel-label">{t("Unique URL")}</span>
             <a href="{join_url}">{join_url}</a>
         """
     else:
         details_html = """
-            <span class="panel-label">Unique URL</span>
-            <p class="user-menu-note">No unique URL is available for this account yet.</p>
-        """
+            <span class="panel-label">{}</span>
+            <p class="user-menu-note">{}</p>
+        """.format(t("Unique URL"), t("No unique URL is available for this account yet."))
     return f"""
           <details class="user-menu">
             <summary class="user-menu-summary">{safe_name}</summary>
@@ -961,8 +974,9 @@ def _terminal_signal_json(
 def _event_step_html(event: dict[str, object], current_turn: int, force_logos: dict[str, str]) -> str:
     turn = event.get("turn", 1)
     current_class = " current" if int(turn) == current_turn else ""
-    source = str(event.get("source", "Scenario"))
-    logo = force_logos.get(source)
+    source_raw = str(event.get("source", "Scenario"))
+    source = translate_scenario_value(source_raw)
+    logo = force_logos.get(source_raw)
     logo_html = f'<img class="scenario-step-logo" src="{logo}" alt="" />' if logo else ""
     return f"""
       <article class="scenario-step{current_class}">
@@ -979,20 +993,31 @@ def _event_step_html(event: dict[str, object], current_turn: int, force_logos: d
 
 
 def _turn_step_html(
+    scenario_key: str,
     turn: dict[str, object],
     force_logos: dict[str, str],
     difficulty: str,
     enabled_forces: list[str],
+    *,
+    locale: str = "en",
 ) -> str:
+    turn_number = int(turn.get("turn", 1))
     primary_force = str(turn.get("primary_force", "")).replace("_", " ").title()
     force_keys = _turn_force_keys(turn, difficulty, enabled_forces)
-    leading_force_name = _force_key_to_name(str(force_keys[0])) if force_keys else _force_key_to_name(str(turn.get("primary_force", "")))
+    leading_force_name = translate_scenario_value(
+        _force_key_to_name(str(force_keys[0])) if force_keys else _force_key_to_name(str(turn.get("primary_force", "")))
+    )
     logo = force_logos.get(leading_force_name)
     logo_html = f'<img class="scenario-step-logo" src="{logo}" alt="" />' if logo else ""
-    signals = "".join(f"<li>{signal}</li>" for signal in turn.get("signals", []))
-    focus = ", ".join(str(item).replace("_", " ") for item in turn.get("manager_focus", []))
+    signals = "".join(
+        f"<li>{translate_turn_value(scenario_key, turn_number, f'signal_{index}', str(signal), locale=locale)}</li>"
+        for index, signal in enumerate(turn.get("signals", []), start=1)
+    )
+    focus = ", ".join(
+        translate_scenario_value(str(item).replace("_", " ").lower()) for item in turn.get("manager_focus", [])
+    )
     force_chips = "".join(
-        f'<span class="scenario-force-chip" title="Force shaping this turn">{_force_key_to_name(force_key) or str(force_key).replace("_", " ").title()}</span>'
+        f'<span class="scenario-force-chip" title="{t("Force shaping this turn")}">{translate_scenario_value(_force_key_to_name(force_key) or str(force_key).replace("_", " ").title())}</span>'
         for force_key in force_keys
     )
     return f"""
@@ -1001,16 +1026,16 @@ def _turn_step_html(
           {logo_html}
           <div>
             <span>{leading_force_name or primary_force or "Scenario"}</span>
-            <strong>{turn.get("summary", "Review the current situation.")}</strong>
+            <strong>{translate_turn_value(scenario_key, turn_number, "summary", str(turn.get("summary", "Review the current situation.")), locale=locale)}</strong>
           </div>
         </div>
-        <p>{turn.get("expected_tradeoff", "")}</p>
+        <p>{translate_turn_value(scenario_key, turn_number, "expected_tradeoff", str(turn.get("expected_tradeoff", "")), locale=locale)}</p>
         <ul class="signal-list">{signals}</ul>
         <div class="scenario-force-summary">
-          <span class="panel-label">Forces this turn ({len(force_keys)})</span>
+          <span class="panel-label">{t("Forces this turn")} ({len(force_keys)})</span>
           <div class="scenario-force-list">{force_chips}</div>
         </div>
-        <p class="board-footnote">Manager focus: {focus}</p>
+        <p class="board-footnote">{t("Manager focus")}: {focus}</p>
       </article>
     """
 
@@ -1048,22 +1073,24 @@ def _force_key_to_name(force_key: str) -> str:
 def _decision_option_html(option: dict[str, object], session_id: int | None) -> str:
     action = f"/simulations/{session_id}/decisions" if session_id is not None else "#"
     title = str(option["title"])
-    escaped_title = escape(title, quote=True)
-    matched_forces = [str(force).replace("_", " ").title() for force in option.get("matched_forces", [])]
+    translated_title = translate_option(str(option["key"]), "title", title)
+    translated_body = translate_option(str(option["key"]), "body", str(option.get("body", "")))
+    escaped_title = escape(translated_title, quote=True)
+    matched_forces = [t(str(force).replace("_", " ").title()) for force in option.get("matched_forces", [])]
     force_chips = "".join(f"<span>{force}</span>" for force in matched_forces)
     disabled_attr = "" if option.get("can_afford", True) else " disabled"
     afford_text = (
-        f'{option.get("cost", 0)}/10 management points'
+        t("{cost}/10 management points", cost=option.get("cost", 0))
         if option.get("can_afford", True)
-        else f'Needs {option.get("cost", 0)}/10 management points'
+        else t("Needs {cost}/10 management points", cost=option.get("cost", 0))
     )
-    size_label = "Small investment" if option.get("decision_size") == "small" else "Primary move"
+    size_label = t("Small investment") if option.get("decision_size") == "small" else t("Primary move")
     return f"""
       <form class="decision-form" method="post" action="{action}" data-decision-title="{escaped_title}">
         <input type="hidden" name="decision_key" value="{option["key"]}" />
         <button class="decision-option" type="submit"{disabled_attr}>
-        <strong>{title}</strong>
-        <span>{option["body"]}</span>
+        <strong>{translated_title}</strong>
+        <span>{translated_body}</span>
         <div class="decision-impact">
           <span>{size_label}</span>
           <span>{afford_text}</span>
@@ -1075,7 +1102,7 @@ def _decision_option_html(option: dict[str, object], session_id: int | None) -> 
 
 
 def _no_decisions_html(is_completed: bool) -> str:
-    message = "The campaign is complete. Review the results and decision log below." if is_completed else "No decision is available for this turn."
+    message = t("The campaign is complete. Review the results and decision log below.") if is_completed else t("No decision is available for this turn.")
     return f'<p class="scenario-context">{message}</p>'
 
 
@@ -1085,11 +1112,15 @@ def _completion_html(is_completed: bool, session_id: int | None, total_turns: in
     summary_link = f'<a class="ghost-link" href="/simulations/{session_id}/summary">Open results summary</a>' if session_id else ""
     return """
       <div class="completion-banner">
-        <strong>Simulation completed</strong>
-        <span>The {total_turns}-turn campaign has ended. Use the results summary to review your leadership pattern.</span>
+        <strong>{completed}</strong>
+        <span>{campaign}</span>
         {summary_link}
       </div>
-    """.format(summary_link=summary_link, total_turns=total_turns)
+    """.format(
+        summary_link=summary_link,
+        completed=t("Simulation completed"),
+        campaign=t("The {turns}-turn campaign has ended. Use the results summary to review your leadership pattern.", turns=total_turns),
+    )
 
 
 def _game_list_row_html(session: GameSessionRecord) -> str:
@@ -1841,14 +1872,33 @@ def _chart_labels(metric_history: list[dict[str, object]]) -> str:
     return "".join(labels)
 
 
+def _language_toggle_html() -> str:
+    locale = current_locale()
+    current_label = t("English") if locale == "en" else t("Polish")
+    english_checked = ' true' if locale == "en" else ' false'
+    polish_checked = ' true' if locale == "pl" else ' false'
+    return f"""
+      <div class="language-toggle" data-language-toggle-root>
+        <button class="language-toggle-button" type="button" data-language-toggle-button aria-haspopup="menu" aria-expanded="false" aria-label="{t("Language")}">
+          <span data-language-toggle-label>{current_label}</span>
+          <span class="language-toggle-caret" aria-hidden="true"></span>
+        </button>
+        <div class="language-toggle-menu" data-language-toggle-menu hidden role="menu" aria-label="{t("Language")}">
+          <button class="language-toggle-option" type="button" data-language-option="en" role="menuitemradio" aria-checked="{english_checked.strip()}">{t("English")}</button>
+          <button class="language-toggle-option" type="button" data-language-option="pl" role="menuitemradio" aria-checked="{polish_checked.strip()}">{t("Polish")}</button>
+        </div>
+      </div>
+    """
+
+
 def _render_shell(*, body_class: str, topbar_note: str, inner: str, current_user: UserRecord | None = None) -> str:
     return f"""<!doctype html>
-<html lang="en">
+<html lang="{current_locale()}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Engineering Leadership Simulator</title>
-    <meta name="description" content="A leadership simulation about shipping, stability, team health, and business pressure." />
+    <title>{t("Engineering Leadership Simulator")}</title>
+    <meta name="description" content="{t("A leadership simulation about shipping, stability, team health, and business pressure.")}" />
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body class="{body_class}" data-theme-pending>
@@ -1866,26 +1916,27 @@ def _render_shell(*, body_class: str, topbar_note: str, inner: str, current_user
       <header class="topbar">
         <a class="brand" href="/">
           <img class="brand-mark" src="/static/project-logo.png" alt="" />
-          <span>Engineering Leadership Simulator</span>
+          <span>{t("Engineering Leadership Simulator")}</span>
         </a>
-        <nav class="topbar-nav" aria-label="Main navigation">
-          <a href="/my-simulations">My simulations</a>
-          <a href="/play">New simulation</a>
+        <nav class="topbar-nav" aria-label="{t("Main navigation")}">
+          <a href="/my-simulations">{t("My simulations")}</a>
+          <a href="/play">{t("New simulation")}</a>
           <span class="topbar-note">{topbar_note}</span>
           {_user_menu_html(current_user)}
-          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme">Light</button>
+          {_language_toggle_html()}
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="{t("Switch color theme")}">{t("Light")}</button>
         </nav>
       </header>
 {inner}
       <div class="action-confirm" data-action-confirm-modal hidden>
         <div class="action-confirm-backdrop" data-action-confirm-cancel></div>
         <section class="action-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="action-confirm-title">
-          <span class="panel-label">Confirm action</span>
-          <h2 id="action-confirm-title">Remove simulation?</h2>
-          <p data-action-confirm-copy>This cannot be undone.</p>
+          <span class="panel-label">{t("Confirm action")}</span>
+          <h2 id="action-confirm-title">{t("Remove simulation?")}</h2>
+          <p data-action-confirm-copy>{t("This cannot be undone.")}</p>
           <div class="action-confirm-actions">
-            <button class="ghost-link" type="button" data-action-confirm-cancel>Cancel</button>
-            <button class="ghost-link danger-link" type="button" data-action-confirm-submit>Remove</button>
+            <button class="ghost-link" type="button" data-action-confirm-cancel>{t("Cancel")}</button>
+            <button class="ghost-link danger-link" type="button" data-action-confirm-submit>{t("Remove")}</button>
           </div>
         </section>
       </div>
@@ -1896,8 +1947,8 @@ def _render_shell(*, body_class: str, topbar_note: str, inner: str, current_user
           const isLight = theme === "light";
           document.body.classList.toggle("theme-light", isLight);
           document.querySelectorAll("[data-theme-toggle]").forEach((button) => {{
-            button.textContent = isLight ? "Dark" : "Light";
-            button.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
+            button.textContent = isLight ? "{t("Dark")}" : "{t("Light")}";
+            button.setAttribute("aria-label", isLight ? "{t("Switch to dark mode")}" : "{t("Switch to light mode")}");
           }});
         }};
 
@@ -1909,6 +1960,59 @@ def _render_shell(*, body_class: str, topbar_note: str, inner: str, current_user
             const nextTheme = document.body.classList.contains("theme-light") ? "dark" : "light";
             localStorage.setItem("els-theme", nextTheme);
             applyTheme(nextTheme);
+          }});
+        }});
+
+        document.querySelectorAll("[data-language-toggle-root]").forEach((root) => {{
+          const button = root.querySelector("[data-language-toggle-button]");
+          const menu = root.querySelector("[data-language-toggle-menu]");
+          const options = root.querySelectorAll("[data-language-option]");
+          if (!button || !menu) return;
+
+          const closeMenu = () => {{
+            root.classList.remove("is-open");
+            button.setAttribute("aria-expanded", "false");
+            menu.hidden = true;
+          }};
+
+          const openMenu = () => {{
+            root.classList.add("is-open");
+            button.setAttribute("aria-expanded", "true");
+            menu.hidden = false;
+          }};
+
+          button.addEventListener("click", (event) => {{
+            event.preventDefault();
+            event.stopPropagation();
+            if (root.classList.contains("is-open")) {{
+              closeMenu();
+            }} else {{
+              openMenu();
+            }}
+          }});
+
+          options.forEach((option) => {{
+            option.addEventListener("click", () => {{
+              const selected = option.dataset.languageOption === "pl" ? "pl" : "en";
+              document.cookie = "{LOCALE_COOKIE_NAME}=" + selected + "; path=/; max-age=31536000; samesite=lax";
+              window.location.reload();
+            }});
+          }});
+
+          menu.addEventListener("click", (event) => {{
+            event.stopPropagation();
+          }});
+
+          document.addEventListener("click", (event) => {{
+            if (!root.contains(event.target)) {{
+              closeMenu();
+            }}
+          }});
+
+          document.addEventListener("keydown", (event) => {{
+            if (event.key === "Escape") {{
+              closeMenu();
+            }}
           }});
         }});
 

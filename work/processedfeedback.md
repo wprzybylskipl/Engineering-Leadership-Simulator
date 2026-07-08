@@ -77,3 +77,7 @@
    - Added turn-5-specific demo choices that directly address the live demo pressure.
    - Promoted the runbook option into the visible small-choice lane so it appears alongside the live demo and rehearsal paths.
    - Updated the turn 5 prompt to mention rehearsal and support planning explicitly.
+
+16. Setup-page stakeholder copy
+   - Updated the setup helper text to describe the stakeholders and external factors the player manages in the simulation.
+   - Applied the change in both English and Polish.

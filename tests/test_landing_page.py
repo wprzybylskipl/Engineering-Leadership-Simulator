@@ -29,6 +29,21 @@ def test_landing_page_contains_core_copy() -> None:
     assert "Turn-based leadership simulation under pressure" in response.text
 
 
+def test_polish_locale_changes_shell_and_setup_copy() -> None:
+    with _make_client(Path("data/test-landing")) as client:
+        client.cookies.set("els-lang", "pl")
+        landing_response = client.get("/")
+        play_response = client.get("/play")
+
+    assert landing_response.status_code == 200
+    assert "Symulator Przywództwa Inżynierskiego" in landing_response.text
+    assert "Zacznij grę" in landing_response.text
+    assert "Symulacja przywództwa pod presją prowadzona turami" in landing_response.text
+    assert play_response.status_code == 200
+    assert "Nowa symulacja" in play_response.text
+    assert "Rozpocznij symulację" in play_response.text
+
+
 def test_play_page_renders() -> None:
     with _make_client(Path("data/test-play")) as client:
         response = client.get("/play")
@@ -40,7 +55,7 @@ def test_play_page_renders() -> None:
     assert "Turnaround company" in response.text
     assert "Difficulty" in response.text
     assert 'max="30"' in response.text
-    assert "These forces are fixed for the scenario" in response.text
+    assert "In the simulation, you will manage the following stakeholders and external factors." in response.text
     assert "Scenario start date" not in response.text
     assert 'name="start_date"' not in response.text
     assert 'name="enabled_forces"' not in response.text
@@ -83,7 +98,7 @@ def test_game_creation_redirects_to_saved_board(tmp_path) -> None:
     with _make_client(tmp_path) as client:
         client.post(
             "/signup",
-            data={"display_name": "Guest Player", "email": "", "password": "secret-pass"},
+            data={"display_name": "Guest Player", "password": "secret-pass"},
             follow_redirects=True,
         )
         response = client.post(
@@ -147,7 +162,7 @@ def test_topbar_shows_user_name_and_unique_url(tmp_path) -> None:
     with _make_client(tmp_path) as client:
         client.post(
             "/signup",
-            data={"display_name": "Guest Player", "email": "", "password": "secret-pass"},
+            data={"display_name": "Guest Player", "password": "secret-pass"},
             follow_redirects=True,
         )
         response = client.get("/play")
@@ -158,11 +173,44 @@ def test_topbar_shows_user_name_and_unique_url(tmp_path) -> None:
     assert "Unique URL" in response.text
 
 
+def test_polish_late_turn_board_uses_translated_turn_copy(tmp_path) -> None:
+    with _make_client(tmp_path) as client:
+        client.cookies.set("els-lang", "pl")
+        client.post(
+            "/signup",
+            data={"display_name": "Guest Player", "password": "secret-pass"},
+            follow_redirects=True,
+        )
+        response = client.post(
+            "/simulations",
+            data={
+                "scenario_key": "fast_growing_product_team",
+                "turns": "20",
+                "difficulty": "moderate",
+                "prioritization": "68",
+                "technical_judgment": "64",
+                "communication": "72",
+                "team_care": "66",
+            },
+            follow_redirects=False,
+        )
+        board_url = response.headers["location"]
+        for _ in range(13):
+            client.post(f"{board_url}/advance", follow_redirects=False)
+        board_response = client.get(board_url)
+
+    assert board_response.status_code == 200
+    assert "Nieoczekiwany incydent u dostawcy chmury" in board_response.text
+    assert "Incydent u dostawcy chmury powoduje częściową degradację" in board_response.text
+    assert "Strona statusu dostawcy jest niejasna." in board_response.text
+    assert "Unexpected cloud provider incident" not in board_response.text
+
+
 def test_my_simulations_filters_closed_games_and_hides_open_link(tmp_path) -> None:
     with _make_client(tmp_path) as client:
         client.post(
             "/signup",
-            data={"display_name": "Guest Player", "email": "", "password": "secret-pass"},
+            data={"display_name": "Guest Player", "password": "secret-pass"},
             follow_redirects=True,
         )
         response = client.post(
@@ -193,7 +241,7 @@ def test_board_archive_groups_turns_and_shows_metric_tooltips(tmp_path) -> None:
     with _make_client(tmp_path) as client:
         client.post(
             "/signup",
-            data={"display_name": "Guest Player", "email": "", "password": "secret-pass"},
+            data={"display_name": "Guest Player", "password": "secret-pass"},
             follow_redirects=True,
         )
         response = client.post(
@@ -232,7 +280,7 @@ def test_summary_page_highlights_start_performance_and_end_status(tmp_path) -> N
     with _make_client(tmp_path) as client:
         client.post(
             "/signup",
-            data={"display_name": "Guest Player", "email": "", "password": "secret-pass"},
+            data={"display_name": "Guest Player", "password": "secret-pass"},
             follow_redirects=True,
         )
         response = client.post(
@@ -340,7 +388,7 @@ def test_guest_signup_shows_access_code(tmp_path) -> None:
     with _make_client(tmp_path) as client:
         response = client.post(
             "/signup",
-            data={"display_name": "Guest Player", "email": "", "password": "secret-pass"},
+            data={"display_name": "Guest Player", "password": "secret-pass"},
             follow_redirects=True,
         )
 
@@ -358,6 +406,7 @@ def test_account_pages_have_setup_navigation(tmp_path) -> None:
         login_response = client.get("/login")
 
     assert signup_response.status_code == 200
+    assert "Email optional" not in signup_response.text
     assert "Back to simulation setup" in signup_response.text
     assert 'href="/play"' in signup_response.text
     assert "Log in instead" in signup_response.text

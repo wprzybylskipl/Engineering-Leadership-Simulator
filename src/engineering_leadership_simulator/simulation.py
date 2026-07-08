@@ -4,6 +4,7 @@ from copy import deepcopy
 from typing import Any
 
 from engineering_leadership_simulator.content.scenarios import Scenario, load_scenario_turns
+from engineering_leadership_simulator.i18n import current_locale, translate_option
 
 
 DORA_LEVELS = ["low", "medium", "high", "elite"]
@@ -467,8 +468,8 @@ def get_decision_options(scenario: Scenario, state: dict[str, Any]) -> list[dict
         options.append(
             {
                 "key": option["key"],
-                "title": option["title"],
-                "body": option["body"],
+                "title": translate_option(str(option["key"]), "title", str(option["title"]), locale=current_locale()),
+                "body": translate_option(str(option["key"]), "body", str(option["body"]), locale=current_locale()),
                 "turn": current_turn,
                 "turn_focus": turn.get("manager_focus", []),
                 "cost": cost,
